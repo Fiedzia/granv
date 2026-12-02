@@ -1,21 +1,34 @@
-MIT License
+Contextual Copyleft AI (CCAI) License v1.0
 
 Copyright (c) 2026 Maciej Dziardziel
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the “Software”), to use, copy, modify, merge, publish, distribute, and/or sublicense copies
+of the Software, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Software Freedom.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Users are granted the freedom to run, study, modify, and distribute the Software, including modified versions,
+for any purpose.
+
+2. Copyleft Requirement.
+
+Any distribution, publication, or making available of the Software — including exact copies, modified versions,
+or derivative works — must be licensed in full under the terms of this CCAI License without imposing any
+further restrictions. This requirement also applies to any model, dataset, or system that is trained on, derived
+from, or incorporates the Software or its outputs. In the case of generative AI models, the obligation to apply
+this license includes, at minimum, the disclosure of the model’s source code, a meaningful description of the
+training data, and the model’s parameters, weights, and architecture.
+
+3. Distribution Clarification.
+
+Providing access to the Software or any covered model over a network or online service shall be considered
+distribution and triggers the obligations of this License.
+
+4. No Warranty.
+
+The Software is provided “as is”, without warranty of any kind.
+
+5. Preservation of License Notice.
+
+Copies, modifications, and derivative works must retain this license notice.

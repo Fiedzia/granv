@@ -1,24 +1,27 @@
 mod commands;
 mod formats;
 mod layouts;
-mod model;
+mod models;
 mod renderer;
 mod templates;
+mod utils;
 
 use clap::Parser;
 use indicatif::{MultiProgress, ProgressBar, ProgressStyle};
 
+use crate::commands::inspect::InspectCommands;
 use commands::graph::load::SourceCommand as GraphSourceCommand;
 use commands::graph::{GraphCommand, GraphCommands};
 use commands::tree::load::SourceCommand as TreeSourceCommand;
 use commands::tree::{TreeCommand, TreeCommands};
 use commands::{Cli, TopLevelCommands};
 
-use crate::model::tree::load::directory::build_tree;
 use formats::svg::dirtree::export_dirtree_svg;
 use layouts::dirtree::svg::layout_dirtree_nodes_and_lines_svg;
+use models::tree::load::directory::build_tree;
 use renderer::svg::render_svg_templates;
 use templates::askama::tree::dirtree::{AskamaDirTreeTemplateSVGPlain, RenderSVG};
+use utils::fonts::list_fonts;
 
 fn main() -> Result<(), String> {
     let cli = Cli::parse();
@@ -41,7 +44,7 @@ fn main() -> Result<(), String> {
             match cmd_chain.command {
                 TreeCommands::Load(load_command) => match load_command.command {
                     TreeSourceCommand::Directory(directory) => {
-                        println!("directory::{:?}", directory);
+                        //println!("directory::{:?}", directory);
 
                         let m = MultiProgress::new();
                         let sty =
@@ -64,9 +67,17 @@ fn main() -> Result<(), String> {
                         pb.set_style(render_style);
                         pb.set_message("Rendering node templates");
 
+                        let font_family = "FreeMono";
+                        let font_size: u32 = 10; //pt
+
                         let template_render_ref = AskamaDirTreeTemplateSVGPlain::render;
-                        let rendered_node_templates =
-                            render_svg_templates(&tree, template_render_ref, Some(&pb));
+                        let rendered_node_templates = render_svg_templates(
+                            &tree,
+                            template_render_ref,
+                            Some(&pb),
+                            &font_family,
+                            &font_size,
+                        );
 
                         //layout node templates
                         let layout_style = ProgressStyle::with_template(
@@ -107,6 +118,11 @@ fn main() -> Result<(), String> {
                 },
             }
         }
+        TopLevelCommands::Inspect(inspect_commands) => match inspect_commands.commands {
+            InspectCommands::Fonts(fonts) => {
+                list_fonts();
+            }
+        },
     };
     Ok(())
 }

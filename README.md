@@ -13,7 +13,9 @@ COMMANDS:
 * tree - operate on trees
 * graph - operate on graphs
 * json - operate on json
+* map - (use maps from https://mapsvg.com)
 
+(system trees: pstree, lshw)
 
 TREE OPERATIONS::
 

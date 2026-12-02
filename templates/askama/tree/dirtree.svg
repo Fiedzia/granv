@@ -1,11 +1,11 @@
 <svg
-   width="50mm"
+   width="{{ max_rendered_text_width_mm + 2}}mm"
    height="10mm"
    id="{{node.id()}}">
   <g>
     <rect
-       style="fill:#c6c7d4;stroke:#d75c5c;"
-       width="50mm"
+       style="fill:white;stroke:black;"
+       width="{{ max_rendered_text_width_mm + 2}}mm"
        height="10mm"
        x="0"
        y="0"

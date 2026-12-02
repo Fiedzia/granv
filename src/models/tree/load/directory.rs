@@ -5,7 +5,7 @@ use indicatif::ProgressBar;
 use thousands::Separable;
 
 use crate::commands::tree::load::directory::Directory;
-use crate::model::tree::Tree;
+use crate::models::tree::Tree;
 use walkdir;
 
 pub fn sort_by_func(

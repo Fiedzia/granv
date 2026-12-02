@@ -4,7 +4,7 @@ use ego_tree::{self, NodeId};
 use indicatif::ProgressBar;
 use xml::reader::{EventReader, XmlEvent};
 
-use crate::model::tree::Tree;
+use crate::models::tree::Tree;
 use crate::templates::askama::tree::dirtree::Rendered;
 
 pub struct NodeLayout {
