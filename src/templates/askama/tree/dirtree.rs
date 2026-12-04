@@ -1,7 +1,8 @@
 use askama::Template;
 use lasso::Rodeo;
 
-use crate::models::tree::TemplateNode;
+use crate::layouts::dirtree::svg::LineLayout;
+use crate::models::tree::{TemplateLine, TemplateNode};
 
 #[derive(Debug)]
 pub enum Rendered {
@@ -9,7 +10,7 @@ pub enum Rendered {
     SVG(String), //svg
 }
 
-pub trait RenderSVG<'a>
+pub trait RenderNodeSVG<'a>
 where
     Self: ToString + Sized,
 {
@@ -34,15 +35,28 @@ where
     }
 }
 
+pub trait RenderLineSVG<'a>
+where
+    Self: ToString + Sized,
+{
+    fn new(line: TemplateLine<'a>) -> Self;
+
+    fn render(line: TemplateLine<'a>) -> Rendered {
+        let instance = Self::new(line);
+        let result = instance.to_string();
+        Rendered::SVG(result)
+    }
+}
+
 #[derive(Template)]
-#[template(path = "askama/tree/dirtree.svg")]
-pub struct AskamaDirTreeTemplateSVGPlain<'a> {
+#[template(path = "askama/tree/dirtree_node_plain.svg")]
+pub struct AskamaDirTreeNodeTemplateSVGPlain<'a> {
     pub node: TemplateNode<'a>,
     pub max_rendered_text_width_mm: u32,
     pub max_rendered_text_height_mm: u32,
 }
 
-impl<'a> RenderSVG<'a> for AskamaDirTreeTemplateSVGPlain<'a> {
+impl<'a> RenderNodeSVG<'a> for AskamaDirTreeNodeTemplateSVGPlain<'a> {
     fn new(
         node: TemplateNode<'a>,
         max_rendered_text_width_mm: u32,
@@ -53,5 +67,17 @@ impl<'a> RenderSVG<'a> for AskamaDirTreeTemplateSVGPlain<'a> {
             max_rendered_text_width_mm,
             max_rendered_text_height_mm,
         }
+    }
+}
+
+#[derive(Template)]
+#[template(path = "askama/tree/dirtree_line_plain.svg")]
+pub struct AskamaDirTreeLineTemplateSVGPlain<'a> {
+    pub line: TemplateLine<'a>,
+}
+
+impl<'a> RenderLineSVG<'a> for AskamaDirTreeLineTemplateSVGPlain<'a> {
+    fn new(line: TemplateLine<'a>) -> Self {
+        Self { line }
     }
 }

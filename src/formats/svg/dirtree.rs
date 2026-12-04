@@ -7,12 +7,12 @@ use xml::reader::{EventReader, XmlEvent};
 use xml::writer::EmitterConfig;
 use xml::writer::EventWriter;
 
-use crate::layouts::dirtree::svg::NodeLayout;
+use crate::layouts::dirtree::svg::{LineLayout, NodeLayout};
 use crate::templates::askama::tree::dirtree::Rendered;
 
 const XML_START: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n";
 const SVG_START: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\">\n";
-const SVG_END: &str = "</svg>\n";
+const SVG_END: &str = "\n</svg>\n";
 
 ///Set x and y to position main svg element, remove xml declaration
 pub fn set_svg_x_y(svg: &str, x: u32, y: u32) -> Result<String, String> {
@@ -65,7 +65,10 @@ pub fn set_svg_x_y(svg: &str, x: u32, y: u32) -> Result<String, String> {
 
 pub fn export_dirtree_svg(
     rendered_node_templates: &[Rendered],
-    node_layout: &[NodeLayout],
+    node_layouts: &[NodeLayout],
+    rendered_line_templates: &[Rendered],
+    line_layouts: &[LineLayout],
+
     width: u32,
     height: u32,
     progress_bar: Option<&ProgressBar>,
@@ -78,9 +81,10 @@ pub fn export_dirtree_svg(
     if let Some(pb) = progress_bar {
         pb.set_length(rendered_node_templates.len() as u64);
     }
+    //write nodes
     for (idx, (tmpl, nl)) in rendered_node_templates
         .into_iter()
-        .zip(node_layout)
+        .zip(node_layouts)
         .enumerate()
     {
         match tmpl {
@@ -90,6 +94,7 @@ pub fn export_dirtree_svg(
                     .map_err(|e| e.to_string())?;
             }
         }
+        file.write(b"\n").map_err(|e| e.to_string())?;
         let cnt = 1000usize;
         if let Some(pb) = progress_bar
             && idx % cnt == 0
@@ -97,6 +102,28 @@ pub fn export_dirtree_svg(
             pb.inc(cnt as u64);
         };
     }
+    //write lines
+    for (idx, (tmpl, ll)) in rendered_line_templates
+        .into_iter()
+        .zip(line_layouts)
+        .enumerate()
+    {
+        match tmpl {
+            Rendered::SVG(svg) => {
+                let modified_svg = set_svg_x_y(svg, ll.left_top().0, ll.left_top().1)?;
+                file.write_all(modified_svg.as_ref())
+                    .map_err(|e| e.to_string())?;
+            }
+        }
+        file.write(b"\n").map_err(|e| e.to_string())?;
+        let cnt = 1000usize;
+        if let Some(pb) = progress_bar
+            && idx % cnt == 0
+        {
+            pb.inc(cnt as u64);
+        };
+    }
+
     file.write_all(SVG_END.as_bytes())
         .map_err(|e| e.to_string())?;
 

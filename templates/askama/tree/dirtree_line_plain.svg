@@ -1,0 +1,20 @@
+{% match line.line %}
+{% when LineLayout::Vertical(vl) %}
+<svg
+   width="{{ vl.width_height.0 }}mm"
+   height="{{ vl.width_height.1 }}mm"
+   >
+   <line x1="0mm" y1="0mm" x2="0mm" y2="{{ vl.width_height.1 }}mm" stroke="black" />
+</svg>
+{% endwhen %}
+{% when LineLayout::Horizontal(hl) %}
+<svg
+   width="{{ hl.width_height.0 }}mm"
+   height="{{ hl.width_height.1 }}mm"
+   >
+   <line x1="0mm" y1="0mm" x2="{{ hl.width_height.0 }}mm" y2="0mm" stroke="black" />
+</svg>
+{% endwhen %}
+
+{% endmatch %}
+

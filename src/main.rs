@@ -19,8 +19,11 @@ use commands::{Cli, TopLevelCommands};
 use formats::svg::dirtree::export_dirtree_svg;
 use layouts::dirtree::svg::layout_dirtree_nodes_and_lines_svg;
 use models::tree::load::directory::build_tree;
-use renderer::svg::render_svg_templates;
-use templates::askama::tree::dirtree::{AskamaDirTreeTemplateSVGPlain, RenderSVG};
+use renderer::svg::{render_svg_line_templates, render_svg_node_templates};
+use templates::askama::tree::dirtree::{
+    AskamaDirTreeLineTemplateSVGPlain, AskamaDirTreeNodeTemplateSVGPlain, RenderLineSVG,
+    RenderNodeSVG,
+};
 use utils::fonts::list_fonts;
 
 fn main() -> Result<(), String> {
@@ -70,8 +73,8 @@ fn main() -> Result<(), String> {
                         let font_family = "FreeMono";
                         let font_size: u32 = 10; //pt
 
-                        let template_render_ref = AskamaDirTreeTemplateSVGPlain::render;
-                        let rendered_node_templates = render_svg_templates(
+                        let template_render_ref = AskamaDirTreeNodeTemplateSVGPlain::render;
+                        let rendered_node_templates = render_svg_node_templates(
                             &tree,
                             template_render_ref,
                             Some(&pb),
@@ -90,13 +93,22 @@ fn main() -> Result<(), String> {
                         pb.set_message("Generating layout");
 
                         //
-                        let (node_layout, lines_layout, (width, height)) =
+                        let (node_layouts, line_layouts, (width, height)) =
                             layout_dirtree_nodes_and_lines_svg(
                                 &tree,
                                 &rendered_node_templates,
                                 Some(&pb),
                             )?;
                         //render lines
+                        let pb = m.add(ProgressBar::new(line_layouts.len() as u64));
+                        pb.set_message("Rendering line templates");
+                        let template_render_ref = AskamaDirTreeLineTemplateSVGPlain::render;
+                        let rendered_line_templates = render_svg_line_templates(
+                            &line_layouts,
+                            template_render_ref,
+                            Some(&pb),
+                        );
+
                         //generate final svg file
                         let pb = m.add(ProgressBar::new(tree.tree.nodes().len() as u64));
                         let export_style = ProgressStyle::with_template(
@@ -108,11 +120,31 @@ fn main() -> Result<(), String> {
 
                         export_dirtree_svg(
                             &rendered_node_templates,
-                            &node_layout,
+                            &node_layouts,
+                            &rendered_line_templates,
+                            &line_layouts,
                             width,
                             height,
                             Some(&pb),
                         )?;
+
+                        let svg_data = std::fs::read("dirtree.svg").unwrap();
+                        let mut svg_opt = resvg::usvg::Options::default();
+                        svg_opt.fontdb_mut().load_system_fonts();
+                        let svg_tree = resvg::usvg::Tree::from_data(&svg_data, &svg_opt).unwrap();
+                        let pixmap_size = svg_tree.size().to_int_size();
+                        //println!("w={}, h={}", pixmap_size.width(), pixmap_size.height());
+                        let mut pixmap = resvg::tiny_skia::Pixmap::new(
+                            pixmap_size.width(),
+                            pixmap_size.height(),
+                        )
+                        .unwrap();
+                        resvg::render(
+                            &svg_tree,
+                            resvg::tiny_skia::Transform::default(),
+                            &mut pixmap.as_mut(),
+                        );
+                        pixmap.save_png("dirtree.png").unwrap();
                     }
                     _ => {}
                 },

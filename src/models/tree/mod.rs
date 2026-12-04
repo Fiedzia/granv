@@ -1,10 +1,12 @@
+pub mod load;
+
 use std::collections::HashMap;
 
 use ego_tree;
 use lasso::{Rodeo, Spur};
 use serde_json;
 
-pub mod load;
+use crate::layouts::dirtree::svg::LineLayout;
 
 pub struct Tree {
     pub tree: ego_tree::Tree<Spur>,
@@ -64,5 +66,15 @@ impl<'a> TemplateNode<'a> {
         let formatted = format!("{:?}", self.node.id());
         let value = &formatted[7..formatted.len() - 1];
         format!("node_{}", value)
+    }
+}
+
+pub struct TemplateLine<'a> {
+    pub line: &'a LineLayout,
+}
+
+impl<'a> TemplateLine<'a> {
+    pub fn new(line: &'a LineLayout) -> Self {
+        Self { line }
     }
 }

@@ -2,7 +2,8 @@ use ego_tree::NodeRef;
 use indicatif::ProgressBar;
 use lasso::{Rodeo, Spur};
 
-use crate::models::tree::{TemplateNode, Tree};
+use crate::layouts::dirtree::svg::LineLayout;
+use crate::models::tree::{TemplateLine, TemplateNode, Tree};
 use crate::templates::askama::tree::dirtree::Rendered;
 use crate::utils::fonts::{FontSystem, get_rendered_text_size};
 
@@ -10,7 +11,7 @@ pub fn px_to_mm(size_px: u32, dpi: u32) -> u32 {
     (((size_px as f32 / dpi as f32) * 25.4f32) + 0.5).round() as u32
 }
 
-pub fn render_svg_templates<'a>(
+pub fn render_svg_node_templates<'a>(
     tree: &'a Tree,
     render_fn: fn(TemplateNode<'a>, u32, u32) -> Rendered,
     progress_bar: Option<&ProgressBar>,
@@ -40,6 +41,31 @@ pub fn render_svg_templates<'a>(
         let rendered = {
             let tn = TemplateNode::new(node, &tree.rodeo);
             render_fn(tn, max_text_width_mm, max_text_height_mm)
+        };
+
+        results.push(rendered);
+        let cnt = 1000usize;
+        if let Some(pb) = progress_bar
+            && idx % cnt == 0
+        {
+            pb.tick();
+            pb.inc(cnt as u64);
+        }
+    }
+    results
+}
+
+pub fn render_svg_line_templates<'a>(
+    lines: &'a [LineLayout],
+    render_fn: fn(TemplateLine<'a>) -> Rendered,
+    progress_bar: Option<&ProgressBar>,
+) -> Vec<Rendered> {
+    let mut results: Vec<Rendered> = Vec::with_capacity(lines.len());
+
+    for (idx, line) in lines.iter().enumerate() {
+        let rendered = {
+            let tl = TemplateLine::new(line);
+            render_fn(tl)
         };
 
         results.push(rendered);
