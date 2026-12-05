@@ -151,7 +151,7 @@ fn main() -> Result<(), String> {
             }
         }
         TopLevelCommands::Inspect(inspect_commands) => match inspect_commands.commands {
-            InspectCommands::Fonts(fonts) => {
+            InspectCommands::Fonts(_fonts) => {
                 list_fonts();
             }
         },

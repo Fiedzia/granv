@@ -1,6 +1,4 @@
-use ego_tree::NodeRef;
 use indicatif::ProgressBar;
-use lasso::{Rodeo, Spur};
 
 use crate::layouts::tree_dir_svg::LineLayout;
 use crate::models::tree::{TemplateLine, TemplateNode, Tree};

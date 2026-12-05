@@ -61,9 +61,9 @@ pub fn sort_by_func(
 
 pub fn build_tree(dir_cmd: &Directory, progress_bar: Option<&ProgressBar>) -> Result<Tree, String> {
     let mut tree = Tree::new();
-    let type_str_key = tree.rodeo.get_or_intern("type");
-    let level_str_key = tree.rodeo.get_or_intern("level");
-    let name_str_key = tree.rodeo.get_or_intern("name");
+    let _type_str_key = tree.rodeo.get_or_intern("type");
+    let _level_str_key = tree.rodeo.get_or_intern("level");
+    let _name_str_key = tree.rodeo.get_or_intern("name");
     let mut cnt = 0;
     let path_base = &dir_cmd.path;
     let mut walkdir_iter = walkdir::WalkDir::new(&dir_cmd.path).follow_links(false);
@@ -75,7 +75,7 @@ pub fn build_tree(dir_cmd: &Directory, progress_bar: Option<&ProgressBar>) -> Re
     if let Some(pb) = progress_bar {
         pb.set_message(format!("Loading directory: {}", path_base));
     }
-    for (idx, entry) in walkdir_iter.into_iter().enumerate() {
+    for (_idx, entry) in walkdir_iter.into_iter().enumerate() {
         if let Some(pb) = progress_bar
             && (cnt + 1) % 1000 == 0
         {
@@ -94,7 +94,7 @@ pub fn build_tree(dir_cmd: &Directory, progress_bar: Option<&ProgressBar>) -> Re
                     continue;
                 }
                 let relative_path = dir_entry.path().strip_prefix(path_base).unwrap();
-                let relative_path_str = relative_path.to_string_lossy();
+                let _relative_path_str = relative_path.to_string_lossy();
                 let relative_path_parent = relative_path.parent().unwrap().to_string_lossy();
 
                 let file_name_str = dir_entry.file_name().to_string_lossy();

@@ -54,7 +54,7 @@ pub fn get_svg_width_height(svg: &str) -> Result<(u32, u32), String> {
     for e in parser {
         match e {
             Ok(XmlEvent::StartElement {
-                name, attributes, ..
+                name: _, attributes, ..
             }) => {
                 let mut w: Option<u32> = None;
                 let mut h: Option<u32> = None;

@@ -69,8 +69,8 @@ pub fn export_dirtree_svg(
     rendered_line_templates: &[Rendered],
     line_layouts: &[LineLayout],
 
-    width: u32,
-    height: u32,
+    _width: u32,
+    _height: u32,
     progress_bar: Option<&ProgressBar>,
 ) -> Result<(), String> {
     let mut file = File::create("dirtree.svg").map_err(|e| e.to_string())?;
