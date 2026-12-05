@@ -7,8 +7,8 @@ use xml::reader::{EventReader, XmlEvent};
 use xml::writer::EmitterConfig;
 use xml::writer::EventWriter;
 
-use crate::layouts::dirtree::svg::{LineLayout, NodeLayout};
-use crate::templates::askama::tree::dirtree::Rendered;
+use crate::layouts::tree_dir_svg::{LineLayout, NodeLayout};
+use crate::templates::askama::tree_dir_svg::plain::Rendered;
 
 const XML_START: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n";
 const SVG_START: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\">\n";

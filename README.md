@@ -1,26 +1,26 @@
-GRANV - GRaph ANalysis and Visualisation tool
+GRANV - **GR**aph **AN**alysis and **V**isualisation tool
 
 
-Gran is inspired by graphviz, but tries to be more modern,
+Granv is inspired by [Graphviz](https://graphviz.org/), but tries to be more modern,
 give more control over visual aspects and make better use of modern hardware.
-Gran is written in Rust, provides single binary supporting wide range of commands
-helping you with graph-related tasks.
+Granv is written in Rust, provides single binary supporting wide range of commands
+helping you with graph and other complex datastructure-related tasks.
+It targets SVG 2 specification and makes use of powerfull [Graphite](https://graphite.art/) rendering engine.
 
-It can load graphviz files
+It can load Graphviz files, though only a small subset of features is currently supported.
 
 COMMANDS:
 
 * tree - operate on trees
-* graph - operate on graphs
-* json - operate on json
-* map - (use maps from https://mapsvg.com)
+    * tree-dir - specialized variant for directory trees
+* inspect
+    * fonts - show list of detected fonts
 
-(system trees: pstree, lshw)
 
 TREE OPERATIONS::
 
 
-* load directory <path> - scan directory content, will provide `type` (file|directory) ,`size` (in bytes), `size_total` (size including children) and `size_human` properties
+* load directory <path> - scan directory content, will provide `type` (file|directory)  and `size` properties
 
 * load file --format <format> <path> - load data from file, where format can be:
 
@@ -60,9 +60,12 @@ Note that commands can be chained using circle • character (Unicode U+2022), f
 
 TODO:
 
-* support other graph formats
-* load data from graph databases (like neo4j)
-* support more layouts (2d and 3d)
-* use GPU
-
-
+- [] support other graph formats
+- [] load data from relational databases (mysql, postgres, sqlite, duckdb)
+- [] load data from graph databases (neo4j, relatedb)
+- [] support more layouts (2d and 3d)
+- [] use GPU
+- [] graph - operate on graphs
+- [] json - operate on json
+- [] map - (use maps from https://mapsvg.com)
+- [] add scripts for rendering system info (pstree, lshw) as trees

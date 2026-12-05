@@ -5,7 +5,7 @@ use indicatif::ProgressBar;
 use xml::reader::{EventReader, XmlEvent};
 
 use crate::models::tree::Tree;
-use crate::templates::askama::tree::dirtree::Rendered;
+use crate::templates::askama::tree_dir_svg::plain::Rendered;
 
 pub struct NodeLayout {
     pub node_id: NodeId,

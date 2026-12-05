@@ -9,18 +9,18 @@ mod utils;
 use clap::Parser;
 use indicatif::{MultiProgress, ProgressBar, ProgressStyle};
 
-use crate::commands::inspect::InspectCommands;
-use commands::graph::load::SourceCommand as GraphSourceCommand;
-use commands::graph::{GraphCommand, GraphCommands};
-use commands::tree::load::SourceCommand as TreeSourceCommand;
-use commands::tree::{TreeCommand, TreeCommands};
-use commands::{Cli, TopLevelCommands};
+use crate::commands::definitions::inspect::InspectCommands;
+use commands::definitions::graph::load::SourceCommand as GraphSourceCommand;
+use commands::definitions::graph::{GraphCommand, GraphCommands};
+use commands::definitions::tree_dir::load::SourceCommand as TreeSourceCommand;
+use commands::definitions::tree_dir::{TreeCommand, TreeCommands};
+use commands::definitions::{Cli, TopLevelCommands};
 
-use formats::svg::dirtree::export_dirtree_svg;
-use layouts::dirtree::svg::layout_dirtree_nodes_and_lines_svg;
-use models::tree::load::directory::build_tree;
+use commands::tree_dir::load::directory::build_tree;
+use formats::svg::tree_dir::export_dirtree_svg;
+use layouts::tree_dir_svg::layout_dirtree_nodes_and_lines_svg;
 use renderer::svg::{render_svg_line_templates, render_svg_node_templates};
-use templates::askama::tree::dirtree::{
+use templates::askama::tree_dir_svg::plain::{
     AskamaDirTreeLineTemplateSVGPlain, AskamaDirTreeNodeTemplateSVGPlain, RenderLineSVG,
     RenderNodeSVG,
 };

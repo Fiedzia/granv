@@ -2,9 +2,9 @@ use ego_tree::NodeRef;
 use indicatif::ProgressBar;
 use lasso::{Rodeo, Spur};
 
-use crate::layouts::dirtree::svg::LineLayout;
+use crate::layouts::tree_dir_svg::LineLayout;
 use crate::models::tree::{TemplateLine, TemplateNode, Tree};
-use crate::templates::askama::tree::dirtree::Rendered;
+use crate::templates::askama::tree_dir_svg::plain::Rendered;
 use crate::utils::fonts::{FontSystem, get_rendered_text_size};
 
 pub fn px_to_mm(size_px: u32, dpi: u32) -> u32 {

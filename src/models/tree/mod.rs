@@ -1,12 +1,10 @@
-pub mod load;
-
 use std::collections::HashMap;
 
 use ego_tree;
 use lasso::{Rodeo, Spur};
 use serde_json;
 
-use crate::layouts::dirtree::svg::LineLayout;
+use crate::layouts::tree_dir_svg::LineLayout;
 
 pub struct Tree {
     pub tree: ego_tree::Tree<Spur>,

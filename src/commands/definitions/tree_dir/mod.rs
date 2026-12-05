@@ -1,6 +1,6 @@
 pub mod load;
 
-use crate::commands::tree::load::LoadCommand;
+use crate::commands::definitions::tree_dir::load::LoadCommand;
 use clap::Parser;
 
 #[derive(Clone, Debug, Parser)]

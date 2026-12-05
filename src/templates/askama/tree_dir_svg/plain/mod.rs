@@ -1,7 +1,7 @@
 use askama::Template;
 use lasso::Rodeo;
 
-use crate::layouts::dirtree::svg::LineLayout;
+use crate::layouts::tree_dir_svg::LineLayout;
 use crate::models::tree::{TemplateLine, TemplateNode};
 
 #[derive(Debug)]

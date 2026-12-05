@@ -1,6 +1,6 @@
 pub mod load;
 
-use crate::commands::graph::load::LoadCommand;
+use crate::commands::definitions::graph::load::LoadCommand;
 use clap::Parser;
 
 #[derive(Clone, Debug, Parser)]

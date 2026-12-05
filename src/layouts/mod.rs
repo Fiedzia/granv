@@ -1,1 +1,1 @@
-pub mod dirtree;
+pub mod tree_dir_svg;

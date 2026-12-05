@@ -1,10 +1,9 @@
 use std::cmp::Ordering;
-use std::iter;
 
 use indicatif::ProgressBar;
 use thousands::Separable;
 
-use crate::commands::tree::load::directory::Directory;
+use crate::commands::definitions::tree_dir::load::directory::Directory;
 use crate::models::tree::Tree;
 use walkdir;
 
