@@ -28,14 +28,14 @@ pub fn get_rendered_text_size(
     text: &str,
     mut font_system: &mut FontSystem,
     font_family: &str,
-    font_size_pt: u32,
+    font_size_pt: &u32,
 ) -> (u32, u32) {
     // width, height
     //font size in points
 
     // Text metrics indicate the font size and line height of a buffer
     const DPI: u32 = 96u32;
-    let font_size_px = font_size_pt as f32 * DPI as f32 / 72f32;
+    let font_size_px = *font_size_pt as f32 * DPI as f32 / 72f32;
     let line_height: f32 = font_size_px * 1.2;
     let metrics = Metrics::new(font_size_px, line_height);
 

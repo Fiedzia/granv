@@ -9,7 +9,7 @@ It targets SVG 2 specification and makes use of powerfull [Graphite](https://gra
 
 It can load Graphviz files, though only a small subset of features is currently supported.
 
-COMMANDS:
+# COMMANDS:
 
 * tree - operate on trees
     * tree-dir - specialized variant for directory trees
@@ -17,7 +17,7 @@ COMMANDS:
     * fonts - show list of detected fonts
 
 
-TREE OPERATIONS::
+# TREE OPERATIONS::
 
 
 * load directory <path> - scan directory content, will provide `type` (file|directory)  and `size` properties
@@ -39,7 +39,7 @@ TREE OPERATIONS::
 
 
 
-GRAPH OPERATIONS:
+# GRAPH OPERATIONS:
 
 
 * load file <filename> - load data from file
@@ -58,7 +58,7 @@ Note that commands can be chained using circle • character (Unicode U+2022), f
 '
 
 
-TODO:
+# TODO:
 
 - [] support other graph formats
 - [] load data from relational databases (mysql, postgres, sqlite, duckdb)
@@ -68,4 +68,12 @@ TODO:
 - [] graph - operate on graphs
 - [] json - operate on json
 - [] map - (use maps from https://mapsvg.com)
-- [] add scripts for rendering system info (pstree, lshw) as trees
+- [] add scripts for rendering system info (pstree, lshw, cgroups) as trees
+
+
+# Reading materials:
+
+[Graph Drawing - Isabel F. Cruz](https://cs.brown.edu/people/rtamassi/papers/gd-tutorial/gd-constraints.pdf)
+[Trees and Graphs -Pat Hanrahan](https://graphics.stanford.edu/courses/cs448b-02-winter/lectures/treesgraphs/tree.graph.pdf)
+[Tree drawing algorithms - Adrian Rusu](https://cs.brown.edu/people/rtamassi/gdhandbook/chapters/trees.pdf)
+

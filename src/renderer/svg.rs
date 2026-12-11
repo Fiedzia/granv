@@ -1,5 +1,6 @@
 use indicatif::ProgressBar;
 
+use crate::commands::definitions::template::plain::TemplatePlainCommand;
 use crate::layouts::tree_dir_svg::LineLayout;
 use crate::models::tree::{TemplateLine, TemplateNode, Tree};
 use crate::templates::askama::tree_dir_svg::plain::Rendered;
@@ -11,10 +12,9 @@ pub fn px_to_mm(size_px: u32, dpi: u32) -> u32 {
 
 pub fn render_svg_node_templates<'a>(
     tree: &'a Tree,
-    render_fn: fn(TemplateNode<'a>, u32, u32) -> Rendered,
+    render_fn: fn(TemplateNode<'a>, u32, u32, template_cmd: TemplatePlainCommand) -> Rendered,
     progress_bar: Option<&ProgressBar>,
-    font_family: &str,
-    font_size: &u32,
+    template_cmd: TemplatePlainCommand,
 ) -> Vec<Rendered> {
     const DPI: u32 = 96;
     let root = tree.tree.root();
@@ -31,14 +31,24 @@ pub fn render_svg_node_templates<'a>(
         //TODO: cache results
         for ch in node.parent().unwrap().children() {
             let name = tree.rodeo.resolve(ch.value());
-            let (mw, mh) = get_rendered_text_size(&name, &mut font_system, font_family, *font_size);
+            let (mw, mh) = get_rendered_text_size(
+                &name,
+                &mut font_system,
+                &template_cmd.font_family,
+                &template_cmd.font_size,
+            );
             max_text_width_mm = std::cmp::max(max_text_width_mm, px_to_mm(mw, DPI));
             max_text_height_mm = std::cmp::max(max_text_height_mm, px_to_mm(mh, DPI));
         }
 
         let rendered = {
             let tn = TemplateNode::new(node, &tree.rodeo);
-            render_fn(tn, max_text_width_mm, max_text_height_mm)
+            render_fn(
+                tn,
+                max_text_width_mm,
+                max_text_height_mm,
+                template_cmd.clone(),
+            )
         };
 
         results.push(rendered);

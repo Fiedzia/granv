@@ -166,5 +166,6 @@ pub fn build_tree(dir_cmd: &Directory, progress_bar: Option<&ProgressBar>) -> Re
             (cnt + 1).separate_with_spaces()
         ));
     }
+    tree.build_indexes();
     Ok(tree)
 }

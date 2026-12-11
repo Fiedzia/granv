@@ -1,5 +1,7 @@
 pub mod graph;
 pub mod inspect;
+pub mod render;
+pub mod template;
 pub mod tree_dir;
 
 use crate::commands::definitions::graph::GraphCommandsWrapper;

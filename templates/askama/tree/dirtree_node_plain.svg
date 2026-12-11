@@ -12,7 +12,7 @@
       y="0"
       rx="1.4" />
     <text
-      style="font-size:10pt;font-family:FreeMono;"
+      style="font-size:{{ params.font_size }}pt; font-family:{{ params.font_family }};"
       x="1mm"
       y="50%"
       dominant-baseline="middle"

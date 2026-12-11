@@ -63,7 +63,7 @@ pub fn set_svg_x_y(svg: &str, x: u32, y: u32) -> Result<String, String> {
     Ok(String::from_utf8(writer.into_inner()).map_err(|e| e.to_string())?)
 }
 
-pub fn export_dirtree_svg(
+pub fn export_tree_dir_svg(
     rendered_node_templates: &[Rendered],
     node_layouts: &[NodeLayout],
     rendered_line_templates: &[Rendered],
