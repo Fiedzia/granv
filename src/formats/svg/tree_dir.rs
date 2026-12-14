@@ -15,7 +15,7 @@ const SVG_START: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\">\n";
 const SVG_END: &str = "\n</svg>\n";
 
 ///Set x and y to position main svg element, remove xml declaration
-pub fn set_svg_x_y(svg: &str, x: u32, y: u32) -> Result<String, String> {
+pub fn set_svg_x_y(svg: &str, x: f32, y: f32) -> Result<String, String> {
     let parser = EventReader::new(BufReader::new(svg.as_bytes()));
     let output: Vec<u8> = vec![];
     let mut writer = EventWriter::new_with_config(
@@ -69,8 +69,8 @@ pub fn export_tree_dir_svg(
     rendered_line_templates: &[Rendered],
     line_layouts: &[LineLayout],
 
-    _width: u32,
-    _height: u32,
+    _width: f32,
+    _height: f32,
     progress_bar: Option<&ProgressBar>,
 ) -> Result<(), String> {
     let mut file = File::create("dirtree.svg").map_err(|e| e.to_string())?;

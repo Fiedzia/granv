@@ -1,0 +1,10 @@
+<marker
+      id="{{ arrow.marker_name() }}"
+      refX="2mm"
+      refY="1.45mm"
+      viewBox="0 0 10 10"
+      markerWidth="2mm"
+      markerHeight="2mm"
+      orient="{{ angle }}">
+      <path d="M 0 0 L 10 5 L 0 10 z" />
+</marker>
