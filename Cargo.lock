@@ -209,6 +209,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f1fe948ff07f4bd06c30984e69f5b4899c516a3ef74f34df92a2df2ab535495"
 
 [[package]]
+name = "bytes"
+version = "1.12.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
+
+[[package]]
 name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -525,6 +531,7 @@ dependencies = [
  "ego-tree",
  "indicatif",
  "itertools",
+ "jsonbb",
  "lasso",
  "ouroboros",
  "petgraph",
@@ -667,6 +674,18 @@ dependencies = [
  "cfg-if",
  "futures-util",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "jsonbb"
+version = "0.2.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8a4e36feebb9c5dce88084217b329ba9f0579839bab2a8e02dea2bc8b8b6f7f6"
+dependencies = [
+ "bytes",
+ "serde",
+ "serde_json",
+ "smallvec",
 ]
 
 [[package]]
