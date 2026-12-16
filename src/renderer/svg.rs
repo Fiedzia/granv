@@ -1,4 +1,5 @@
 use indicatif::ProgressBar;
+use lasso::Rodeo;
 
 use crate::commands::definitions::template::plain::TemplatePlainCommand;
 use crate::layouts::tree_dir_svg::LineLayout;
@@ -15,6 +16,7 @@ pub fn render_svg_node_templates<'a>(
     render_fn: fn(TemplateNode<'a>, u32, u32, template_cmd: TemplatePlainCommand) -> Rendered,
     progress_bar: Option<&ProgressBar>,
     template_cmd: TemplatePlainCommand,
+    rodeo: &'a Rodeo,
 ) -> Vec<Rendered> {
     const DPI: u32 = 96;
     let root = tree.tree.root();
@@ -30,7 +32,7 @@ pub fn render_svg_node_templates<'a>(
         let mut max_text_height_mm = 0;
         //TODO: cache results
         for ch in node.parent().unwrap().children() {
-            let name = tree.rodeo.resolve(ch.value());
+            let name = rodeo.resolve(ch.value());
             let (mw, mh) = get_rendered_text_size(
                 &name,
                 &mut font_system,
@@ -42,7 +44,7 @@ pub fn render_svg_node_templates<'a>(
         }
 
         let rendered = {
-            let tn = TemplateNode::new(node, &tree.rodeo);
+            let tn = TemplateNode::new(node, &rodeo);
             render_fn(
                 tn,
                 max_text_width_mm,

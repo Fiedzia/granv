@@ -4,7 +4,10 @@
    width="{{ vl.width_height.0 }}mm"
    height="{{ vl.width_height.1 }}mm"
    >
-   <line x1="0mm" y1="0mm" x2="0mm" y2="{{ vl.width_height.1 }}mm" stroke="black" />
+   <defs>
+     {% if vl.has_marker()%} {% match vl.arrow %} {% when Some(arrow) %} {% include "dirtree_line_plain_marker.svg" with angle=90 %}} {% endwhen  %}{% else %} {% endmatch%}  {% endif %}
+   </defs>
+   <line x1="0.45mm" y1="0" x2="0.45mm" y2="{{ vl.width_height.1 }}mm" stroke="black"  stroke-width="0.1mm" {% if vl.has_marker()%} marker-end="url(#{{ vl.marker_name() }})"{% endif %} />
 </svg>
 {% endwhen %}
 {% when LineLayout::Horizontal(hl) %}
@@ -12,9 +15,12 @@
    width="{{ hl.width_height.0 }}mm"
    height="{{ hl.width_height.1 }}mm"
    >
-   <line x1="0mm" y1="0mm" x2="{{ hl.width_height.0 }}mm" y2="0mm" stroke="black" />
+   <defs>
+     {% if hl.has_marker()%} {% match hl.arrow %} {% when Some(arrow) %} {% include "dirtree_line_plain_marker.svg" with angle=0 %}} {% endwhen %} {% else %} {% endmatch %}  {% endif %}
+   </defs>
+
+   <line x1="0" y1="0.45mm" x2="{{ hl.width_height.0 }}mm" y2="0.45mm" stroke="black" stroke-width="0.1mm" {% if hl.has_marker()%} marker-end="url(#{{ hl.marker_name() }})"{% endif %} />
 </svg>
 {% endwhen %}
 
 {% endmatch %}
-

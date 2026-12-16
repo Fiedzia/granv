@@ -1,48 +1,64 @@
+use bumpalo::Bump;
 use std::collections::HashMap;
 
 use ego_tree;
 use lasso::{Rodeo, Spur};
+use ouroboros::self_referencing;
 use serde_json;
 
 use crate::layouts::tree_dir_svg::LineLayout;
 
+/*#[self_referencing]
 pub struct Tree {
-    pub tree: ego_tree::Tree<Spur>,
-    pub rodeo: Rodeo, // string interner
+    pub arena: Bump,
+    pub rodeo: Rodeo,
+    pub node_properties: HashMap<Spur, Option<serde_json::Map<String, serde_json::Value>>>,
+    pub max_level: u32,
+    level_index: Vec<Vec<ego_tree::NodeId>>, // level => list of nodes
+
+    #[borrows(mut arena)]
+    // the 'this lifetime is created by the #[self_referencing] macro
+    // and should be used on all references marked by the #[borrows] macro
+    tree: ego_tree::Tree<Spur, Bump>,
+}*/
+
+pub struct Tree<'a> {
+    pub tree: ego_tree::Tree<Spur, &'a Bump>,
+    //pub rodeo: Rodeo, // string interner
     pub node_properties: HashMap<Spur, Option<serde_json::Map<String, serde_json::Value>>>,
     pub max_level: u32,
     level_index: Vec<Vec<ego_tree::NodeId>>, // level => list of nodes
 }
 
-impl Tree {
-    pub fn new() -> Self {
-        let mut rodeo = Rodeo::default();
+impl<'a> Tree<'a> {
+    pub fn new_in(arena: &'a Bump, rodeo: &mut Rodeo) -> Self {
         let root_key = rodeo.get_or_intern("root");
-        Tree {
-            tree: ego_tree::Tree::new(root_key),
+        let tree = Tree {
+            tree: ego_tree::Tree::new_in(root_key, &arena),
             node_properties: HashMap::new(),
-            rodeo,
             level_index: vec![],
             max_level: 0,
-        }
+        };
+        tree
     }
 
-    pub fn get_by_path_mut(
-        &mut self,
+    pub fn get_by_path(
+        &'a self,
         path_seq: impl IntoIterator<Item = impl AsRef<str>>,
-    ) -> Option<ego_tree::NodeMut<'_, Spur>> {
+        rodeo: &Rodeo,
+    ) -> Option<ego_tree::NodeRef<'a, Spur, &'a Bump>> {
         let mut parent = self.tree.root();
         for item in path_seq {
             parent = match &parent
                 .children()
-                .filter(|n| self.rodeo.resolve(n.value()) == item.as_ref())
+                .filter(|n| rodeo.resolve(n.value()) == item.as_ref())
                 .next()
             {
                 Some(node) => self.tree.get(node.id()).unwrap(),
                 None => return None,
             }
         }
-        Some(self.tree.get_mut(parent.id()).unwrap())
+        Some(self.tree.get(parent.id()).unwrap())
     }
 
     pub fn build_indexes(&mut self) {
@@ -90,12 +106,12 @@ impl Tree {
 ///provides any data templates may use
 
 pub struct TemplateNode<'a> {
-    pub node: ego_tree::NodeRef<'a, Spur>,
+    pub node: ego_tree::NodeRef<'a, Spur, &'a Bump>,
     pub rodeo: &'a Rodeo,
 }
 
 impl<'a> TemplateNode<'a> {
-    pub fn new(node: ego_tree::NodeRef<'a, Spur>, rodeo: &'a Rodeo) -> Self {
+    pub fn new(node: ego_tree::NodeRef<'a, Spur, &Bump>, rodeo: &'a Rodeo) -> Self {
         Self { node, rodeo }
     }
 

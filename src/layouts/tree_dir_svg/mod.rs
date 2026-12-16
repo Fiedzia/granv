@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::io::BufReader;
 use std::str::FromStr;
 
+use bumpalo::Bump;
 use ego_tree::{self, NodeId};
 use indicatif::ProgressBar;
 use itertools::Itertools;
@@ -9,6 +10,9 @@ use xml::reader::{EventReader, XmlEvent};
 
 use crate::models::tree::Tree;
 use crate::templates::askama::tree_dir_svg::plain::Rendered;
+
+//Graphviz arrow shape modifiers
+//note that Graphviz supports chaining them together, we do not support that atm
 
 #[derive(Clone, Debug)]
 pub enum GraphvizArrowModifier {
@@ -271,7 +275,7 @@ pub fn get_svg_width_height(svg: &str) -> Result<(f32, f32), String> {
     ))
 }
 
-/// Typical directory tree layout where every node is rendered below previous
+/// Typical directory tree layout where every node is rendered below previous one
 /// and children expand left-to-right
 /// ```
 /// - A
@@ -322,7 +326,10 @@ pub fn layout_tree_dir_svg_classic_nodes_and_lines(
 
         let (width, height) = get_svg_width_height(&svg)?;
 
-        x = spacing + (level as f32 * horizontal_step) + ((level - 1) as f32 / 2f32) * spacing + spacing;
+        x = spacing
+            + (level as f32 * horizontal_step)
+            + ((level - 1) as f32 / 2f32) * spacing
+            + spacing;
         //last spacing added to have space between line and node
 
         result_node_layouts.push(NodeLayout {
@@ -428,12 +435,12 @@ pub fn layout_tree_dir_svg_topdown_nodes_and_lines(
     let node_vertical_spacing = 10f32; //5mm/line/5mm
     let line_width_height_mm = 1f32;
 
-    //SVG lines are rendered in a container with width/height (for horizontal or vertical line) set to 1mm 
+    //SVG lines are rendered in a container with width/height (for horizontal or vertical line) set to 1mm
     //however to fit arrowheads, the actual line is rendered in the middle of the container.
     //Therefore 1mm wide container with vertical line with stroke=0.1mm (the actual line width)
     //placed at x=10mm will draw line starting at 10.45mm (10mm + (1.0mm - 0.1mm)/2.0) to 10.55mm.
     let line_stroke_size_mm: f32 = 0.1;
-    let line_offset :f32 = line_width_height_mm/2f32;
+    let line_offset: f32 = line_width_height_mm / 2f32;
 
     //all nodes at the same level start at the same y, but may have different heights.
     //we need to calculate the largest size to know where to draw everything below
@@ -441,21 +448,20 @@ pub fn layout_tree_dir_svg_topdown_nodes_and_lines(
 
     let root = tree.tree.root();
 
-    let mut node_id_data: HashMap<NodeId, NodeData> = HashMap::new();
+    //let mut node_id_data: HashMap<NodeId, NodeData> = HashMap::new();
+    let arena = Bump::new();
+    let mut node_id_data = Vec::new_in(&arena);
     for (idx, node) in tree.tree.nodes().enumerate() {
         if node == root {
-            node_id_data.insert(
-                node.id(),
-                NodeData {
-                    width: 0f32,
-                    height: 0f32,
-                    children: 0,
-                    width_total: 0f32,
-                    block_left: spacing,
-                    left: 0f32,
-                    top: spacing,
-                },
-            );
+            node_id_data.push(NodeData {
+                width: 0f32,
+                height: 0f32,
+                children: 0,
+                width_total: 0f32,
+                block_left: spacing,
+                left: 0f32,
+                top: spacing,
+            });
 
             continue;
         };
@@ -464,29 +470,24 @@ pub fn layout_tree_dir_svg_topdown_nodes_and_lines(
         };
 
         let (width, height) = get_svg_width_height(&svg)?;
-        node_id_data.insert(
-            node.id(),
-            NodeData {
-                width,
-                height,
-                children: 0u32,
-                width_total: 0f32,
-                block_left: 0f32,
-                left: 0f32,
-                top: 0f32,
-            },
-        );
+        node_id_data.push(NodeData {
+            width,
+            height,
+            children: 0u32,
+            width_total: 0f32,
+            block_left: 0f32,
+            left: 0f32,
+            top: 0f32,
+        });
     }
 
     for (level, node_id) in tree.bottom_up_iter_with_level() {
         if *node_id == root.id() {
-            //let node_data = node_id_data.get_mut(node_id).unwrap();
-            //node_data.width_total = node_data.width + ( if node_data.children > 0 { node_data.children - 1} else { 0 }) * node_horizontal_spacing;
             continue;
         }
 
         {
-            let node_data = node_id_data.get_mut(node_id).unwrap();
+            let node_data = node_id_data.get_mut(node_id.to_index()).unwrap();
             node_data.width_total = node_data.width_total
                 + (if node_data.children > 0 {
                     (node_data.children - 1) as f32
@@ -495,13 +496,13 @@ pub fn layout_tree_dir_svg_topdown_nodes_and_lines(
                 }) * node_horizontal_spacing;
         }
 
-        let node_data = node_id_data.get(node_id).unwrap().clone();
+        let node_data = node_id_data.get(node_id.to_index()).unwrap().clone();
 
         max_height_per_level[level as usize] =
             node_data.height.max(max_height_per_level[level as usize]);
 
         let parent = tree.tree.get(*node_id).unwrap().parent().unwrap();
-        let parent_data = node_id_data.get_mut(&parent.id()).unwrap();
+        let parent_data = node_id_data.get_mut(parent.id().to_index()).unwrap();
         parent_data.width_total += node_data.width.max(node_data.width_total);
         parent_data.children += 1;
     }
@@ -516,11 +517,13 @@ pub fn layout_tree_dir_svg_topdown_nodes_and_lines(
         x = spacing;
 
         for (_, node_id) in node_ids {
-            let node_data = node_id_data.get(node_id).unwrap();
+            let node_data = node_id_data.get(node_id.to_index()).unwrap();
             let children_sibling_space = if node_data.children > 0
-                && node_data.width > (node_data.width_total - spacing * (node_data.children - 1) as f32)
+                && node_data.width
+                    > (node_data.width_total - spacing * (node_data.children - 1) as f32)
             {
-                (node_data.width - node_data.width_total + spacing * (node_data.children - 1) as f32)
+                (node_data.width - node_data.width_total
+                    + spacing * (node_data.children - 1) as f32)
                     / (node_data.children + 1) as f32
             } else {
                 0f32
@@ -532,7 +535,7 @@ pub fn layout_tree_dir_svg_topdown_nodes_and_lines(
             let node_height = node_data.height;
 
             for child in node.children() {
-                let child_data = node_id_data.get_mut(&child.id()).unwrap();
+                let child_data = node_id_data.get_mut(child.id().to_index()).unwrap();
                 let child_centered_over = child_data.width.max(child_data.width_total);
                 child_data.block_left += child_left;
                 if children_sibling_space > 0f32 {
@@ -541,8 +544,7 @@ pub fn layout_tree_dir_svg_topdown_nodes_and_lines(
                         + (child_centered_over - child_data.width) / 2f32;
                     child_left += child_centered_over + children_sibling_space;
                 } else {
-                    child_data.left =
-                        child_left + (child_centered_over - child_data.width) / 2f32;
+                    child_data.left = child_left + (child_centered_over - child_data.width) / 2f32;
                     child_left += child_centered_over + spacing;
                 };
 
@@ -554,7 +556,11 @@ pub fn layout_tree_dir_svg_topdown_nodes_and_lines(
                         if *node_id != root.id() {
                             result_line_layouts.push(LineLayout::Vertical(VerticalLine {
                                 node_from: *node_id,
-                                left_top: (child_data.left + child_data.width / 2f32 - line_stroke_size_mm/2f32, y + node_height),
+                                left_top: (
+                                    child_data.left + child_data.width / 2f32
+                                        - line_stroke_size_mm / 2f32,
+                                    y + node_height,
+                                ),
                                 width_height: (
                                     line_width_height_mm,
                                     node_vertical_spacing
@@ -585,26 +591,31 @@ pub fn layout_tree_dir_svg_topdown_nodes_and_lines(
                 _ => {
                     let first_child = node.first_child().unwrap();
                     let last_child = node.last_child().unwrap();
-                    let first_child_data = node_id_data.get(&first_child.id()).unwrap();
-                    let last_child_data = node_id_data.get(&last_child.id()).unwrap();
-                    let node_data = node_id_data.get(node_id).unwrap();
+                    let first_child_data = node_id_data.get(first_child.id().to_index()).unwrap();
+                    let last_child_data = node_id_data.get(last_child.id().to_index()).unwrap();
+                    let node_data = node_id_data.get(node_id.to_index()).unwrap();
                     result_line_layouts.push(LineLayout::Horizontal(HorizontalLine {
                         node_to: node.id(),
                         left_top: (
-                            first_child_data.left + first_child_data.width / 2f32 - line_stroke_size_mm,
+                            first_child_data.left + first_child_data.width / 2f32
+                                - line_stroke_size_mm,
                             y + node_height + node_vertical_spacing / 2f32 - line_offset,
-                         ),
+                        ),
                         width_height: (
                             last_child_data.left + last_child_data.width / 2f32
-                                - (first_child_data.left + first_child_data.width / 2f32) + line_stroke_size_mm,
-                            line_width_height_mm
+                                - (first_child_data.left + first_child_data.width / 2f32)
+                                + line_stroke_size_mm,
+                            line_width_height_mm,
                         ),
                         arrow: None,
                     }));
                     //draw upper part of vertical line over horizontal one
                     result_line_layouts.push(LineLayout::Vertical(VerticalLine {
                         node_from: node.id(),
-                        left_top: (node_data.left + node_data.width / 2f32 - line_offset, y + node_height),
+                        left_top: (
+                            node_data.left + node_data.width / 2f32 - line_offset,
+                            y + node_height,
+                        ),
                         width_height: (line_width_height_mm, node_vertical_spacing / 2f32),
                         arrow: None,
                     }));
@@ -617,7 +628,7 @@ pub fn layout_tree_dir_svg_topdown_nodes_and_lines(
                 continue;
             }
 
-            let node_data = node_id_data.get_mut(node_id).unwrap();
+            let node_data = node_id_data.get_mut(node_id.to_index()).unwrap();
 
             node_data.top = y;
             //draw the node
@@ -634,8 +645,12 @@ pub fn layout_tree_dir_svg_topdown_nodes_and_lines(
 
     //draw lines at the top if there are several top nodes
     if root.children().count() > 10 {
-        let most_left_child_data = node_id_data.get(&root.first_child().unwrap().id()).unwrap();
-        let most_right_child_data = node_id_data.get(&root.last_child().unwrap().id()).unwrap();
+        let most_left_child_data = node_id_data
+            .get(root.first_child().unwrap().id().to_index())
+            .unwrap();
+        let most_right_child_data = node_id_data
+            .get(root.last_child().unwrap().id().to_index())
+            .unwrap();
         result_line_layouts.push(LineLayout::Horizontal(HorizontalLine {
             node_to: root.id(),
             left_top: (
@@ -650,7 +665,7 @@ pub fn layout_tree_dir_svg_topdown_nodes_and_lines(
             arrow: None,
         }));
         for child_node in root.children() {
-            let node_data = node_id_data.get(&child_node.id()).unwrap();
+            let node_data = node_id_data.get(child_node.id().to_index()).unwrap();
 
             result_line_layouts.push(LineLayout::Vertical(VerticalLine {
                 node_from: child_node.id(),

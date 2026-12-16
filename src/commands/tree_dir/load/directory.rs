@@ -1,6 +1,9 @@
 use std::cmp::Ordering;
 
+use anyhow::{Error, anyhow};
+use bumpalo::Bump;
 use indicatif::ProgressBar;
+use lasso::Rodeo;
 use thousands::Separable;
 
 use crate::commands::definitions::tree_dir::load::directory::Directory;
@@ -9,13 +12,13 @@ use walkdir;
 
 pub fn sort_by_func(
     sort_by: String,
-) -> Result<impl FnMut(&walkdir::DirEntry, &walkdir::DirEntry) -> Ordering, String> {
+) -> Result<impl FnMut(&walkdir::DirEntry, &walkdir::DirEntry) -> Ordering, Error> {
     let allowed_sort_parts = [
         "type", "type-", "name", "name-", "size", "size-", "name_lc", "name_lc-",
     ];
     for sort_part in sort_by.clone().split(',') {
         if !allowed_sort_parts.contains(&sort_part) {
-            return Err(format!("Invalid sort {}:", sort_part));
+            return Err(anyhow!("Invalid sort {}:", sort_part));
         }
     }
     let cmp_func = {
@@ -59,11 +62,16 @@ pub fn sort_by_func(
     Ok(cmp_func)
 }
 
-pub fn build_tree(dir_cmd: &Directory, progress_bar: Option<&ProgressBar>) -> Result<Tree, String> {
-    let mut tree = Tree::new();
-    let _type_str_key = tree.rodeo.get_or_intern("type");
-    let _level_str_key = tree.rodeo.get_or_intern("level");
-    let _name_str_key = tree.rodeo.get_or_intern("name");
+pub fn build_tree<'a>(
+    dir_cmd: &Directory,
+    progress_bar: Option<&ProgressBar>,
+    arena: &'a Bump,
+    rodeo: &mut Rodeo,
+) -> Result<Tree<'a>, Error> {
+    let mut tree = Tree::new_in(arena, rodeo);
+    let _type_str_key = rodeo.get_or_intern("type");
+    let _level_str_key = rodeo.get_or_intern("level");
+    let _name_str_key = rodeo.get_or_intern("name");
     let mut cnt = 0;
     let path_base = &dir_cmd.path;
     let mut walkdir_iter = walkdir::WalkDir::new(&dir_cmd.path).follow_links(false);
@@ -98,15 +106,15 @@ pub fn build_tree(dir_cmd: &Directory, progress_bar: Option<&ProgressBar>) -> Re
                 let relative_path_parent = relative_path.parent().unwrap().to_string_lossy();
 
                 let file_name_str = dir_entry.file_name().to_string_lossy();
-                let file_name_key = tree.rodeo.get_or_intern(&file_name_str);
+                let file_name_key = rodeo.get_or_intern(&file_name_str);
 
-                let mut parent_node = if relative_path_parent == "" {
-                    tree.tree.root_mut()
+                let parent_node = if relative_path_parent == "" {
+                    tree.tree.root()
                 } else {
-                    match tree.get_by_path_mut(relative_path_parent.split('/')) {
+                    match tree.get_by_path(relative_path_parent.split('/'), rodeo) {
                         Some(node) => node,
                         None => {
-                            return Err(format!(
+                            return Err(anyhow!(
                                 "Expected node not found in the tree: {}",
                                 relative_path_parent
                             ));
@@ -117,7 +125,10 @@ pub fn build_tree(dir_cmd: &Directory, progress_bar: Option<&ProgressBar>) -> Re
 
                 if file_type.is_dir() {
                     cnt += 1;
-                    parent_node.append(file_name_key);
+                    tree.tree
+                        .get_mut(parent_node.id())
+                        .unwrap()
+                        .append(file_name_key);
                     node_properties.insert(
                         "type".to_string(),
                         serde_json::Value::String("file".to_string()),
@@ -130,11 +141,14 @@ pub fn build_tree(dir_cmd: &Directory, progress_bar: Option<&ProgressBar>) -> Re
                         "name".to_string(),
                         serde_json::Value::String(file_name_str.to_string()),
                     );
-                    tree.node_properties
-                        .insert(file_name_key, Some(node_properties));
+                    //tree.node_properties
+                    //    .insert(file_name_key, Some(node_properties));
                 } else if file_type.is_file() {
                     cnt += 1;
-                    parent_node.append(file_name_key);
+                    tree.tree
+                        .get_mut(parent_node.id())
+                        .unwrap()
+                        .append(file_name_key);
                     node_properties.insert(
                         "type".to_string(),
                         serde_json::Value::String("directory".to_string()),
@@ -147,14 +161,14 @@ pub fn build_tree(dir_cmd: &Directory, progress_bar: Option<&ProgressBar>) -> Re
                         "name".to_string(),
                         serde_json::Value::String(file_name_str.to_string()),
                     );
-                    tree.node_properties
-                        .insert(file_name_key, Some(node_properties));
+                    //tree.node_properties
+                    //    .insert(file_name_key, Some(node_properties));
                 } else {
                     //ignore symlinks
                 }
             }
             Err(e) => {
-                return Err(format!("{:?}", e).to_string());
+                return Err(anyhow!("{:?}", e).context(format!("for path: {:?}", e.path())));
             }
         }
     }
@@ -165,6 +179,7 @@ pub fn build_tree(dir_cmd: &Directory, progress_bar: Option<&ProgressBar>) -> Re
             path_base,
             (cnt + 1).separate_with_spaces()
         ));
+        //pb.finish_and_clear();
     }
     tree.build_indexes();
     Ok(tree)

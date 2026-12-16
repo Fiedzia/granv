@@ -6,8 +6,11 @@ mod renderer;
 mod templates;
 mod utils;
 
+use anyhow::{Error, anyhow};
+use bumpalo::Bump;
 use clap::Parser;
 use indicatif::{MultiProgress, ProgressBar, ProgressStyle};
+use lasso::Rodeo;
 
 use crate::commands::definitions::inspect::InspectCommands;
 use commands::definitions::graph::load::SourceCommand as GraphSourceCommand;
@@ -30,8 +33,11 @@ use templates::askama::tree_dir_svg::plain::{
 };
 use utils::fonts::list_fonts;
 
-fn main() -> Result<(), String> {
+fn main() -> Result<(), Error> {
     let cli = Cli::parse();
+
+    let arena = Bump::new();
+    let mut rodeo = Rodeo::default(); //string interner, converts String to u32
 
     match cli.command {
         TopLevelCommands::Graph(graph_commands_wrapper) => {
@@ -46,7 +52,6 @@ fn main() -> Result<(), String> {
         }
 
         TopLevelCommands::Tree(tree_commands_wrapper) => {
-            println!("chain: {:?}", tree_commands_wrapper.commands);
             let mut tree_opt = None;
             let mut template_cmd_opt = None;
             let mut layout_cmd_opt: Option<TreeDirSVGLayout> = None;
@@ -66,7 +71,8 @@ fn main() -> Result<(), String> {
                     TreeCommands::Load(load_command) => match load_command.command {
                         TreeSourceCommand::Directory(directory) => {
                             // load tree data
-                            tree_opt = Some(build_tree(&directory, Some(&pb))?);
+                            tree_opt = Some(build_tree(&directory, Some(&pb), &arena, &mut rodeo)?);
+                            pb.finish_and_clear();
                         }
                         _ => {}
                     },
@@ -84,7 +90,9 @@ fn main() -> Result<(), String> {
                 }
             }
 
-            let tree = tree_opt.ok_or("use load command to populate tree")?;
+            let tree = tree_opt
+                .ok_or("use load command to populate tree")
+                .map_err(|e| anyhow!("{}", e))?;
             //default to plain template, if not explicitely set, use defaults
             let noargs: &[&str] = &[];
             let template_cmd: TemplatePlainCommand =
@@ -106,7 +114,9 @@ fn main() -> Result<(), String> {
                 template_render_ref,
                 Some(&pb),
                 template_cmd.clone(),
+                &rodeo,
             );
+            pb.finish_and_clear();
 
             //layout node templates
             let layout_style =
@@ -124,23 +134,26 @@ fn main() -> Result<(), String> {
                         &tree,
                         &rendered_node_templates,
                         Some(&pb),
-                    )?
+                    )
+                    .map_err(|e| anyhow!("{}", e))?
                 }
                 TreeDirSVGLayout::TopDown(_topdown_cmd) => {
-                    println!("here");
                     layout_tree_dir_svg_topdown_nodes_and_lines(
                         &tree,
                         &rendered_node_templates,
                         Some(&pb),
-                    )?
+                    )
+                    .map_err(|e| anyhow!("{}", e))?
                 }
             };
+            pb.finish_and_clear();
             //render lines
             let pb = m.add(ProgressBar::new(line_layouts.len() as u64));
             pb.set_message("Rendering line templates");
             let template_render_ref = AskamaTreeDirLineTemplateSVGPlain::render;
             let rendered_line_templates =
                 render_svg_line_templates(&line_layouts, template_render_ref, Some(&pb));
+            pb.finish_and_clear();
 
             //generate final svg file
             let pb = m.add(ProgressBar::new(tree.tree.nodes().len() as u64));
@@ -158,7 +171,9 @@ fn main() -> Result<(), String> {
                 width,
                 height,
                 Some(&pb),
-            )?;
+            )
+            .map_err(|e| anyhow!("{}", e))?;
+            pb.finish_and_clear();
 
             /*let svg_data = std::fs::read("dirtree.svg").unwrap();
             let mut svg_opt = resvg::usvg::Options::default();
